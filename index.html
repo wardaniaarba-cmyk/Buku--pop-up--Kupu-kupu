@@ -1,0 +1,301 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Petualangan Kupu-Kupu — Buku Pop-Up Kelas III</title>
+<meta name="claude:search" content="Buku pop-up digital Petualangan Kupu-Kupu untuk Kelas III tentang daur hidup kupu-kupu. Pembaca membalik halaman beranimasi dengan tombol, panah keyboard, atau usapan.">
+<style>
+  :root { --kayu:#5a3415; --krem:#fff4dc; --jingga:#e9720f; --daun:#2f7a2c; }
+  * { box-sizing:border-box; margin:0; padding:0; -webkit-tap-highlight-color:transparent; }
+  html, body { height:100%; }
+  body {
+    font-family:"Trebuchet MS", "Segoe UI", system-ui, sans-serif; color:var(--kayu);
+    background:radial-gradient(circle at 50% 30%, #f7cd94, #d99a58 75%, #bd7d3f);
+    overflow:hidden;
+  }
+  #app { height:100vh; height:100dvh; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:12px; padding:12px; }
+  header { display:flex; flex-wrap:wrap; align-items:center; justify-content:center; gap:6px 12px; text-align:center; }
+  h1 { font-size:clamp(20px, 3.4vw, 32px); }
+  .kelas { background:var(--daun); color:#fff; font-weight:bold; font-size:14px; padding:4px 12px; border-radius:99px; }
+
+  #panggung {
+    position:relative; aspect-ratio:16/9; flex:none;
+    width:min(1200px, 100%, calc((100vh - 170px) * 16 / 9));
+    width:min(1200px, 100%, calc((100dvh - 170px) * 16 / 9));
+    background:#d99a58; border-radius:14px; overflow:hidden; box-shadow:0 14px 34px rgba(70,35,5,.4);
+    touch-action:pan-y pinch-zoom; user-select:none; -webkit-user-select:none;
+  }
+  #panggung img, #panggung video { position:absolute; inset:0; width:100%; height:100%; object-fit:contain; display:block; }
+  #lama { opacity:0; pointer-events:none; }
+  video { opacity:0; pointer-events:none; }
+  video.tampil { opacity:1; }
+
+  .bulat {
+    position:absolute; top:50%; transform:translateY(-50%); z-index:3;
+    width:clamp(44px, 7vw, 68px); aspect-ratio:1; border-radius:50%;
+    border:3px solid #fff; background:var(--jingga); color:#fff; cursor:pointer;
+    display:grid; place-items:center; box-shadow:0 4px 12px rgba(0,0,0,.35);
+  }
+  .bulat svg { width:42%; height:42%; fill:currentColor; }
+  .bulat:hover { filter:brightness(1.1); }
+  .bulat:disabled { opacity:.35; cursor:default; filter:none; }
+  #mundur { left:10px; } #maju { right:10px; }
+  button:focus-visible { outline:4px solid #1d5fd1; outline-offset:2px; }
+
+  #ajakan {
+    position:absolute; left:50%; bottom:1.2%; transform:translateX(-50%); z-index:4;
+    white-space:nowrap; border:3px solid var(--jingga); background:var(--krem); color:var(--kayu);
+    font:bold clamp(14px, 2.4vw, 24px) "Trebuchet MS", system-ui, sans-serif;
+    padding:.5em 1.2em; border-radius:99px; cursor:pointer; box-shadow:0 5px 16px rgba(0,0,0,.35);
+    animation:denyut 1.5s ease-in-out infinite;
+  }
+  @keyframes denyut { 50% { transform:translateX(-50%) scale(1.07); } }
+  @media (prefers-reduced-motion:reduce) { #ajakan { animation:none; } }
+  [hidden] { display:none !important; }
+
+  footer { width:min(1200px, 100%); display:grid; grid-template-columns:48px 1fr 48px; align-items:center; gap:10px; }
+  .alat { width:48px; height:48px; border-radius:50%; border:2px solid var(--kayu); background:var(--krem); color:var(--kayu); cursor:pointer; display:grid; place-items:center; }
+  .alat svg { width:24px; height:24px; fill:none; stroke:currentColor; stroke-width:2.2; stroke-linecap:round; stroke-linejoin:round; }
+  .tengah { text-align:center; min-width:0; }
+  #nama { font-weight:bold; font-size:clamp(14px, 2.2vw, 19px); line-height:1.25; min-height:2.5em; display:grid; place-items:center; }
+  #titik { display:flex; flex-wrap:wrap; justify-content:center; }
+  #titik button { width:22px; height:22px; border:0; background:none; cursor:pointer; display:grid; place-items:center; }
+  #titik button::before { content:""; width:11px; height:11px; border-radius:99px; background:var(--krem); border:2px solid var(--kayu); transition:width .25s; }
+  #titik button[aria-current="step"]::before { width:21px; background:var(--daun); border-color:#fff; }
+
+  /* Layar penuh */
+  #app.penuh { background:#2b1a0c; color:var(--krem); gap:8px; padding:8px; }
+  #app.penuh header { display:none; }
+  #app.penuh #panggung { width:min(100%, calc((100vh - 110px) * 16 / 9)); width:min(100%, calc((100dvh - 110px) * 16 / 9)); }
+  #app.semu { position:fixed; inset:0; z-index:99; }
+
+  /* HP posisi mendatar */
+  @media (max-height:500px) {
+    header { display:none; }
+    #app { gap:4px; padding:4px; }
+    #panggung, #app.penuh #panggung { width:min(100%, calc((100vh - 84px) * 16 / 9)); width:min(100%, calc((100dvh - 84px) * 16 / 9)); }
+    #nama { min-height:0; }
+  }
+</style>
+</head>
+<body>
+<main id="app">
+  <header>
+    <h1>Petualangan Kupu-Kupu</h1>
+    <span class="kelas">Kelas III</span>
+  </header>
+
+  <div id="panggung">
+    <img id="halaman" src="gambar/sampul.jpg" alt="Sampul" draggable="false">
+    <img id="lama" alt="" draggable="false">
+    <video id="film" playsinline webkit-playsinline preload="auto"></video>
+    <button id="ajakan" type="button">Ketuk untuk membuka buku</button>
+    <button id="mundur" class="bulat" type="button" aria-label="Halaman sebelumnya" title="Halaman sebelumnya">
+      <svg viewBox="0 0 24 24"><path d="M17 4v16L5 12z"/></svg>
+    </button>
+    <button id="maju" class="bulat" type="button" aria-label="Halaman berikutnya" title="Halaman berikutnya">
+      <svg viewBox="0 0 24 24"><path d="M7 4v16l12-8z"/></svg>
+    </button>
+  </div>
+
+  <footer>
+    <button id="suara" class="alat" type="button" aria-label="Matikan suara" title="Suara (M)"></button>
+    <div class="tengah">
+      <div id="nama" aria-live="polite"></div>
+      <div id="titik"></div>
+    </div>
+    <button id="layar" class="alat" type="button" aria-label="Layar penuh" title="Layar penuh (F)">
+      <svg viewBox="0 0 24 24"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/></svg>
+    </button>
+  </footer>
+</main>
+
+<script>
+(function () {
+  var NAMA = [
+    "Sampul · Mengenal daur hidup kupu-kupu?",
+    "Apa itu kupu-kupu?",
+    "Awal kehidupan kupu-kupu",
+    "Telur mulai menetas",
+    "Ulat yang suka makan",
+    "Ulat mengalami perubahan",
+    "Ulat berubah menjadi kepompong",
+    "Kupu-kupu keluar dari kepompong",
+    "Kupu-kupu dewasa dan siklus hidupnya",
+    "Kuis: Ayo uji pengetahuanmu!",
+    "Terima kasih sudah membaca"
+  ];
+  var AKHIR = NAMA.length - 1;
+  // posisi 0 = sampul; posisi n = gambar akhir video n
+  function gambar(i) { return i === 0 ? "gambar/sampul.jpg" : "gambar/halaman-" + (i < 10 ? "0" + i : i) + ".jpg"; }
+
+  function $(id) { return document.getElementById(id); }
+  var app = $("app"), panggung = $("panggung"), halaman = $("halaman"), lama = $("lama"), film = $("film");
+  var posisi = 0, memutar = false, giliran = 0, senyap = false, penjaga = null;
+
+  var simpanan = NAMA.map(function (_, i) { var g = new Image(); g.src = gambar(i); return g; });
+
+  var titik = NAMA.map(function (n, i) {
+    var b = document.createElement("button");
+    b.type = "button"; b.title = n; b.setAttribute("aria-label", "Ke halaman: " + n);
+    b.onclick = function () { lompat(i); };
+    $("titik").appendChild(b);
+    return b;
+  });
+
+  function label(i) {
+    $("nama").textContent = NAMA[i];
+    titik.forEach(function (b, n) { if (n === i) b.setAttribute("aria-current", "step"); else b.removeAttribute("aria-current"); });
+    $("mundur").disabled = i === 0 && !memutar;
+    var ulang = i === AKHIR;
+    $("maju").title = ulang ? "Ulangi dari sampul" : "Halaman berikutnya";
+    $("maju").setAttribute("aria-label", $("maju").title);
+    $("ajakan").hidden = !(i === 0 && !memutar);
+  }
+
+  function siapkan(n) {
+    if (n > AKHIR) return;
+    var src = "video/video_" + n + ".mp4";
+    if (film.getAttribute("src") !== src) { film.src = src; film.load(); }
+  }
+
+  function hentikan() {
+    giliran++; memutar = false;
+    clearTimeout(penjaga);
+    film.pause(); film.classList.remove("tampil");
+  }
+
+  // ganti gambar dengan efek memudar
+  function pudar(i) {
+    var dariFilm = memutar;
+    hentikan();
+    if (!dariFilm) {
+      lama.style.transition = "none";
+      lama.src = halaman.src; lama.style.opacity = 1;
+      void lama.offsetWidth;
+      lama.style.transition = "opacity .45s ease";
+      lama.style.opacity = 0;
+    }
+    posisi = i;
+    halaman.src = gambar(i); halaman.alt = NAMA[i];
+    label(i);
+    siapkan(i + 1);
+  }
+
+  function selesai(g, tujuan) {
+    if (g !== giliran) return;
+    clearTimeout(penjaga);
+    halaman.src = gambar(tujuan); halaman.alt = NAMA[tujuan];
+    var tutup = function () {
+      if (g !== giliran) return;
+      memutar = false; posisi = tujuan;
+      film.classList.remove("tampil");
+      label(tujuan);
+      siapkan(tujuan + 1);
+    };
+    // tunggu gambar siap supaya tidak berkedip
+    if (halaman.decode) halaman.decode().then(tutup, tutup); else tutup();
+  }
+
+  function maju() {
+    if (memutar) return;
+    if (posisi === AKHIR) { pudar(0); return; }
+    var tujuan = posisi + 1, g = ++giliran;
+    memutar = true;
+    lama.style.opacity = 0;
+    siapkan(tujuan);
+    try { film.currentTime = 0; } catch (e) {}
+    film.muted = senyap;
+    label(tujuan);
+
+    film.onplaying = function () { if (g === giliran) film.classList.add("tampil"); };
+    film.onended = function () { selesai(g, tujuan); };
+    film.onerror = function () { selesai(g, tujuan); };
+    penjaga = setTimeout(function () { selesai(g, tujuan); }, 12000);
+
+    var p = film.play();
+    if (p) p.catch(function () {
+      if (g !== giliran) return;
+      film.muted = true;               // peramban menolak suara: putar tanpa suara
+      aturSuara(true);
+      film.play().catch(function () { selesai(g, tujuan); });
+    });
+  }
+
+  function mundur() {
+    if (memutar) { pudar(posisi); return; }   // batalkan, tetap di halaman asal
+    if (posisi > 0) pudar(posisi - 1);
+  }
+
+  function lompat(i) { if (i !== posisi || memutar) pudar(i); }
+
+  var IKON_SUARA = '<svg viewBox="0 0 24 24"><path d="M4 9h4l5-4v14l-5-4H4zM16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12"/></svg>';
+  var IKON_SENYAP = '<svg viewBox="0 0 24 24"><path d="M4 9h4l5-4v14l-5-4H4zM16.5 9.5l5 5M21.5 9.5l-5 5"/></svg>';
+  function aturSuara(s) {
+    senyap = s; film.muted = s;
+    var b = $("suara");
+    b.innerHTML = s ? IKON_SENYAP : IKON_SUARA;
+    b.setAttribute("aria-label", s ? "Nyalakan suara" : "Matikan suara");
+    b.setAttribute("aria-pressed", String(s));
+  }
+
+  // Layar penuh; di iPhone (tanpa API layar penuh) halaman diperbesar saja
+  function elemenPenuh() { return document.fullscreenElement || document.webkitFullscreenElement; }
+  function tandai() { app.classList.toggle("penuh", !!elemenPenuh() || app.classList.contains("semu")); }
+  function semu(on) { app.classList.toggle("semu", on); tandai(); }
+  function layarPenuh() {
+    if (elemenPenuh()) { (document.exitFullscreen || document.webkitExitFullscreen).call(document); return; }
+    if (app.classList.contains("semu")) { semu(false); return; }
+    var minta = app.requestFullscreen || app.webkitRequestFullscreen;
+    if (!minta) { semu(true); return; }
+    var p = minta.call(app);
+    if (p) p.catch(function () { semu(true); });
+  }
+  document.addEventListener("fullscreenchange", tandai);
+  document.addEventListener("webkitfullscreenchange", tandai);
+
+  $("maju").onclick = maju;
+  $("mundur").onclick = mundur;
+  $("ajakan").onclick = maju;
+  $("suara").onclick = function () { aturSuara(!senyap); };
+  $("layar").onclick = layarPenuh;
+
+  document.addEventListener("keydown", function (e) {
+    if (e.ctrlKey || e.metaKey || e.altKey || e.repeat) return;
+    if (e.key === "ArrowRight") { e.preventDefault(); maju(); }
+    else if (e.key === "ArrowLeft") { e.preventDefault(); mundur(); }
+    else if (e.key === "f" || e.key === "F") layarPenuh();
+    else if (e.key === "m" || e.key === "M") aturSuara(!senyap);
+    else if (e.key === "Escape" && app.classList.contains("semu")) semu(false);
+  });
+
+  // usap di HP; ketuk sampul untuk membuka
+  var x0 = null, y0 = 0, baruUsap = false;
+  panggung.addEventListener("touchstart", function (e) {
+    baruUsap = false;
+    x0 = e.touches.length === 1 ? e.touches[0].clientX : null;
+    y0 = e.touches[0].clientY;
+  }, { passive: true });
+  panggung.addEventListener("touchend", function (e) {
+    if (x0 === null) return;
+    var dx = e.changedTouches[0].clientX - x0, dy = e.changedTouches[0].clientY - y0;
+    x0 = null;
+    if (Math.abs(dx) > 45 && Math.abs(dx) > Math.abs(dy) * 1.3) {
+      baruUsap = true; if (e.cancelable) e.preventDefault();
+      if (dx < 0) maju(); else mundur();
+    }
+  });
+  panggung.addEventListener("click", function (e) {
+    if (baruUsap) { baruUsap = false; return; }
+    if (e.target.closest("button")) return;
+    if (posisi === 0) maju();
+  });
+
+  aturSuara(false);
+  label(0);
+  siapkan(1);
+})();
+</script>
+</body>
+</html>
